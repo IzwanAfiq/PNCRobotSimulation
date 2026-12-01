@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PNC Robot Lab</title>
   <meta name="description" content="Learn to code by programming a robot with blocks, then see the real JavaScript and Python behind them.">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
   <header class="topbar">
@@ -124,7 +124,7 @@
     </div>
   </dialog>
 
-  <script src="js/i18n.js"></script>
+  <script src="js/i18n.js?v=3"></script>
   <script src="vendor/blockly/blockly_compressed.js"></script>
   <script src="vendor/blockly/blocks_compressed.js"></script>
   <script src="vendor/blockly/javascript_compressed.js"></script>
@@ -135,7 +135,7 @@
       var s = document.createElement('script');
       s.src = 'vendor/blockly/msg/' + I18N.lang + '.js';
       s.onload = function () {
-        ['js/blocks.js', 'js/levels.js', 'js/sim.js', 'js/app.js'].reduce(function (p, src) {
+        ['js/blocks.js', 'js/levels.js', 'js/sim.js', 'js/app.js'].map(function (f) { return f + '?v=3'; }).reduce(function (p, src) {
           return p.then(function () {
             return new Promise(function (res, rej) {
               var el = document.createElement('script');

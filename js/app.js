@@ -13,22 +13,65 @@
     clearAll() { try { Object.keys(localStorage).filter((k) => k.startsWith('pnc.') && k !== 'pnc.lang').forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignore */ } },
   };
   let progress = store.get('progress', {}); // id -> stars
-  let teacher = store.get('teacher', false);
+  // New key: an unlock saved before the PIN existed does not count.
+  let teacher = store.get('teacherUnlocked', false);
 
   // ---------- teacher PIN ----------
   // SHA-256 of the teacher PIN, so the PIN itself is not written in the code.
   const PIN_HASH = '4bb70cf78e35ef0f08b72148cf4a0d7b499d630bdaee4bbdf16d844a4c9beab8';
 
   async function checkPin(pin) {
-    if (!pin || !(window.crypto && crypto.subtle)) return false;
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin));
-    const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    if (!pin) return false;
+    let hex;
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin));
+      hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    } catch (e) {
+      // crypto.subtle is missing on plain http:// pages; use the fallback.
+      hex = sha256(pin);
+    }
     return hex === PIN_HASH;
+  }
+
+  // Small SHA-256 for ASCII text (PINs), used when crypto.subtle is unavailable.
+  function sha256(str) {
+    const K = [], H = [];
+    let n = 2;
+    const frac = (x) => ((x - Math.floor(x)) * 4294967296) | 0;
+    while (K.length < 64) {
+      let prime = true;
+      for (let f = 2; f * f <= n; f++) if (n % f === 0) { prime = false; break; }
+      if (prime) { if (H.length < 8) H.push(frac(Math.pow(n, 1 / 2))); K.push(frac(Math.pow(n, 1 / 3))); }
+      n++;
+    }
+    const bytes = [...unescape(encodeURIComponent(str))].map((c) => c.charCodeAt(0));
+    const bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    for (let i = 7; i >= 0; i--) bytes.push(i >= 4 ? 0 : (bitLen >>> (i * 8)) & 255);
+    const rotr = (x, r) => (x >>> r) | (x << (32 - r));
+    for (let o = 0; o < bytes.length; o += 64) {
+      const w = [];
+      for (let i = 0; i < 16; i++) w[i] = (bytes[o + i * 4] << 24) | (bytes[o + i * 4 + 1] << 16) | (bytes[o + i * 4 + 2] << 8) | bytes[o + i * 4 + 3];
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) {
+        const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+        const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      [a, b, c, d, e, f, g, h].forEach((v, i) => { H[i] = (H[i] + v) | 0; });
+    }
+    return H.map((v) => (v >>> 0).toString(16).padStart(8, '0')).join('');
   }
 
   function setTeacher(on) {
     teacher = on;
-    store.set('teacher', on);
+    store.set('teacherUnlocked', on);
     renderMenu();
   }
 
