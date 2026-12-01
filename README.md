@@ -10,8 +10,7 @@ A browser app for teaching coding. Students drag and snap blocks to program a ro
 - **Code view** in JavaScript and Python, generated live from the blocks.
 - **Stars** for short solutions, block limits on some levels, and hints.
 - **English and Bahasa Melayu**, switchable from the top bar.
-- **Progress and programs are saved** in the browser (localStorage). Levels unlock in order; ticking "Teacher mode" on the level list unlocks them all.
-- **Class progress for teachers**: students type their name and class, and each result is sent to a Google Sheet the teacher owns. `teacher.html` shows a live grid of every student and level. Setup steps are in [teacher-setup/README.md](teacher-setup/README.md).
+- **Progress and programs are saved** in the browser (localStorage). Levels unlock in order; teachers can tick "Teacher mode" on the level page to unlock them all.
 - **Works offline**: Blockly is bundled in `vendor/`, so nothing is fetched from the internet.
 
 ## Run it
@@ -35,10 +34,6 @@ Then open http://localhost:8000. Because the scripts are loaded relative to the 
 | `js/blocks.js` | Custom robot blocks and their JavaScript/Python generators |
 | `js/sim.js` | Grid world rules and canvas drawing |
 | `js/app.js` | Level menu, Blockly workspace, program runner, saving |
-| `js/config.js` | Class settings: the progress sheet URL |
-| `js/tracker.js` | Student name and progress reporting |
-| `teacher.html`, `js/teacher.js` | Teacher progress dashboard |
-| `teacher-setup/` | Google Apps Script for the progress sheet, and setup steps |
 | `vendor/blockly/` | Blockly 11.2.1 (Apache License 2.0) |
 
 ## Adding a level

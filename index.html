@@ -18,10 +18,7 @@
       </svg>
       <span data-t="appName">PNC Robot Lab</span>
     </button>
-    <div class="top-actions">
-      <button id="who" class="ghost who" type="button" hidden><span aria-hidden="true">👤</span> <span id="who-name"></span><i id="sync" class="sync" aria-hidden="true"></i></button>
-      <button id="lang" class="ghost" type="button" data-t="language">Bahasa Melayu</button>
-    </div>
+    <button id="lang" class="ghost" type="button" data-t="language">Bahasa Melayu</button>
   </header>
 
   <!-- Level menu -->
@@ -107,25 +104,7 @@
     </div>
   </dialog>
 
-  <dialog id="signin" class="result signin">
-    <form id="signin-form" method="dialog">
-      <h2 data-t="signinTitle"></h2>
-      <p data-t="signinBody"></p>
-      <label class="field"><span data-t="yourName"></span>
-        <input id="in-name" name="name" required maxlength="60" autocomplete="name">
-      </label>
-      <label class="field"><span data-t="yourClass"></span>
-        <input id="in-class" name="cls" maxlength="40" placeholder="5 Bestari">
-      </label>
-      <div class="res-actions">
-        <button class="primary" type="submit" data-t="start"></button>
-      </div>
-    </form>
-  </dialog>
-
-  <script src="js/config.js"></script>
   <script src="js/i18n.js"></script>
-  <script src="js/tracker.js"></script>
   <script src="vendor/blockly/blockly_compressed.js"></script>
   <script src="vendor/blockly/blocks_compressed.js"></script>
   <script src="vendor/blockly/javascript_compressed.js"></script>

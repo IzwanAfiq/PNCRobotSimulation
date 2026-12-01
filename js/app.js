@@ -258,7 +258,6 @@
     if (error instanceof Stop) { setStatus(t('stopped')); return; }
     if (error instanceof Sim.RobotError) {
       const msg = t(error.key, { n: MAX_STEPS });
-      report('fail', 0, error.key);
       setStatus(msg, 'bad');
       showResult(false, msg);
       return;
@@ -266,7 +265,6 @@
     if (error) {
       console.error(error, code);
       const msg = t('errCode', { msg: error.message });
-      report('fail', 0, 'error: ' + error.message);
       setStatus(msg, 'bad');
       showResult(false, msg);
       return;
@@ -275,14 +273,13 @@
   }
 
   function evaluate() {
-    if (level.sandbox) { report('run', 0, ''); setStatus(t('sandboxDone'), 'good'); return; }
+    if (level.sandbox) { setStatus(t('sandboxDone'), 'good'); return; }
     const problems = [];
     if (world.hasGoal() && !world.atGoal()) problems.push(t('needGoal'));
     if (world.gems.size) problems.push(t('needGems', { n: world.gems.size }));
     const left = world.boxesLeft();
     if (left) problems.push(t('needBoxes', { n: left }));
     if (problems.length) {
-      report('fail', 0, problems.join(' '));
       setStatus(problems[0], 'bad');
       showResult(false, problems.join(' '));
       return;
@@ -293,34 +290,9 @@
       progress[level.id] = stars;
       store.set('progress', progress);
     }
-    report('win', stars, '');
     $('#next-level').disabled = levelIndex === LEVELS.length - 1;
     setStatus(t('winTitle'), 'good');
     showResult(true, t('winBody', { n }) + ' ' + (stars === 3 ? t('winPerfect') : t('winBest', { n: level.best })), stars);
-  }
-
-  function report(result, stars, message) {
-    Tracker.record({
-      level: level.id, levelNum: levelIndex + 1, result, stars,
-      blocks: blockCount(), message: String(message).slice(0, 200),
-    });
-  }
-
-  // ---------- student name ----------
-  function renderWho() {
-    const s = Tracker.student(), st = Tracker.state();
-    $('#who').hidden = !st.enabled;
-    $('#who-name').textContent = s.name || t('changeName');
-    $('#who').title = t('changeName') + ' · ' + (st.pending ? t('syncPending', { n: st.pending }) : t('syncOk'));
-    $('#sync').className = 'sync' + (st.pending ? ' pending' : '');
-  }
-
-  function askName() {
-    const s = Tracker.student();
-    $('#in-name').value = s.name;
-    $('#in-class').value = s.cls;
-    const d = $('#signin');
-    if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
   }
 
   function stop() {
@@ -393,16 +365,6 @@
 
     window.addEventListener('resize', () => { if (!$('#play').hidden) { Blockly.svgResize(ws); world.resize(); } });
     new ResizeObserver(() => { if (world && !$('#play').hidden) world.resize(); }).observe($('#stage-wrap'));
-
-    $('#who').addEventListener('click', askName);
-    $('#signin-form').addEventListener('submit', () => {
-      Tracker.setStudent($('#in-name').value, $('#in-class').value);
-    });
-    // A name is needed when progress sharing is on.
-    $('#signin').addEventListener('cancel', (e) => { if (!Tracker.student().name) e.preventDefault(); });
-    Tracker.onChange(renderWho);
-    renderWho();
-    if (Tracker.enabled() && !Tracker.student().name) askName();
 
     renderMenu();
     const fromHash = LEVELS.findIndex((l) => l.id === location.hash.slice(1));
