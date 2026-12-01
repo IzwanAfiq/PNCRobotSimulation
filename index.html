@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PNC Robot Lab</title>
+  <meta name="description" content="Learn to code by programming a robot with blocks, then see the real JavaScript and Python behind them.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button id="home" class="brand" type="button" aria-label="Levels">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <rect x="5" y="8" width="22" height="18" rx="5" fill="currentColor"/>
+        <rect x="14.5" y="2" width="3" height="6" rx="1.5" fill="currentColor"/>
+        <circle cx="12" cy="17" r="2.6" fill="var(--bg)"/>
+        <circle cx="20" cy="17" r="2.6" fill="var(--bg)"/>
+      </svg>
+      <span data-t="appName">PNC Robot Lab</span>
+    </button>
+    <button id="lang" class="ghost" type="button" data-t="language">Bahasa Melayu</button>
+  </header>
+
+  <!-- Level menu -->
+  <main id="menu" class="menu">
+    <section class="hero">
+      <h1 data-t="appName">PNC Robot Lab</h1>
+      <p data-t="tagline">Learn to code by programming a robot with blocks</p>
+    </section>
+    <h2 data-t="levels">Levels</h2>
+    <div id="level-grid" class="level-grid"></div>
+    <footer class="menu-foot">
+      <label><input type="checkbox" id="teacher"> <span data-t="teacher"></span></label>
+      <button id="reset-progress" class="link" type="button" data-t="resetProgress"></button>
+    </footer>
+  </main>
+
+  <!-- Play screen -->
+  <main id="play" class="play" hidden>
+    <section class="side">
+      <div class="lv-head">
+        <button id="prev-level" class="icon" type="button" aria-label="Previous level">‹</button>
+        <div>
+          <div id="lv-num" class="lv-num"></div>
+          <h1 id="lv-title"></h1>
+        </div>
+        <button id="next-level" class="icon" type="button" aria-label="Next level">›</button>
+      </div>
+
+      <div class="card">
+        <h3 data-t="goal"></h3>
+        <p id="lv-goal"></p>
+        <h3 data-t="concept"></h3>
+        <p id="lv-concept"></p>
+        <button id="btn-hint" class="link" type="button"></button>
+        <p id="lv-hint" class="hint" hidden></p>
+      </div>
+
+      <div id="stage-wrap" class="stage-wrap">
+        <canvas id="stage" aria-label="Robot simulation"></canvas>
+      </div>
+      <div id="legend" class="legend"></div>
+
+      <div class="controls">
+        <button id="btn-run" class="primary" type="button"><span aria-hidden="true">▶</span> <span data-t="run"></span></button>
+        <button id="btn-step" type="button"><span aria-hidden="true">⏭</span> <span data-t="step"></span></button>
+        <button id="btn-stop" type="button" disabled><span aria-hidden="true">■</span> <span data-t="stop"></span></button>
+        <button id="btn-reset" type="button"><span aria-hidden="true">↺</span> <span data-t="reset"></span></button>
+      </div>
+      <label class="speed"><span data-t="speed"></span>
+        <input id="speed" type="range" min="0.5" max="8" step="0.5" value="2">
+      </label>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="editor">
+      <div class="editor-bar">
+        <div class="tabs" role="tablist">
+          <button class="tab active" type="button" data-tab="blocks" data-t="tabBlocks"></button>
+          <button class="tab" type="button" data-tab="js" data-t="tabJs"></button>
+          <button class="tab" type="button" data-tab="py" data-t="tabPy"></button>
+        </div>
+        <span id="count" class="count"></span>
+        <button id="btn-clear" class="ghost small" type="button" data-t="clear"></button>
+      </div>
+      <div class="editor-body">
+        <div id="blockly"></div>
+        <div id="code-view" class="code-view" hidden>
+          <p class="code-note" data-t="codeNote"></p>
+          <pre id="code"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="result" class="result">
+    <h2 id="res-title"></h2>
+    <div id="res-stars" class="res-stars"></div>
+    <p id="res-body"></p>
+    <div class="res-actions">
+      <button id="res-menu" type="button" data-t="backToLevels"></button>
+      <button id="res-again" type="button" data-t="again"></button>
+      <button id="res-next" class="primary" type="button" data-t="next"></button>
+    </div>
+  </dialog>
+
+  <script src="js/i18n.js"></script>
+  <script src="vendor/blockly/blockly_compressed.js"></script>
+  <script src="vendor/blockly/blocks_compressed.js"></script>
+  <script src="vendor/blockly/javascript_compressed.js"></script>
+  <script src="vendor/blockly/python_compressed.js"></script>
+  <script>
+    // Load Blockly's built-in block text in the chosen language, then start.
+    (function () {
+      var s = document.createElement('script');
+      s.src = 'vendor/blockly/msg/' + I18N.lang + '.js';
+      s.onload = function () {
+        ['js/blocks.js', 'js/levels.js', 'js/sim.js', 'js/app.js'].reduce(function (p, src) {
+          return p.then(function () {
+            return new Promise(function (res, rej) {
+              var el = document.createElement('script');
+              el.src = src; el.onload = res; el.onerror = rej;
+              document.body.appendChild(el);
+            });
+          });
+        }, Promise.resolve()).then(function () { PNCApp.init(); });
+      };
+      document.body.appendChild(s);
+    })();
+  </script>
+</body>
+</html>
