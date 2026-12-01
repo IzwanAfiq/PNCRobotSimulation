@@ -222,6 +222,16 @@ button.icon { width: 40px; padding: 0; font-size: 22px; line-height: 1; }
 .res-stars { font-size: 40px; letter-spacing: 6px; margin-top: 6px; }
 .res-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
 
+.result.pin h2 { color: var(--text); }
+.pin-input {
+  display: block; width: 100%; margin-top: 12px; padding: 12px; text-align: center;
+  font: 600 24px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.4em;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+}
+.pin-input:focus { outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent); border-color: var(--accent); }
+.result.encourage h2 { color: var(--accent); }
+.encourage .big { font-size: 48px; line-height: 1; margin-bottom: 8px; }
+
 /* Blockly tweaks */
 .blocklyToolboxDiv { padding-top: 6px; }
 

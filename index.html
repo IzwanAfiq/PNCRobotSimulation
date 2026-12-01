@@ -104,6 +104,26 @@
     </div>
   </dialog>
 
+  <dialog id="pin-dlg" class="result pin">
+    <form id="pin-form" method="dialog">
+      <h2 data-t="pinTitle"></h2>
+      <p data-t="pinBody"></p>
+      <input id="pin-input" class="pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="12" required aria-label="PIN">
+      <div class="res-actions">
+        <button id="pin-cancel" type="button" data-t="cancel"></button>
+        <button class="primary" type="submit" data-t="unlock"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="pin-fail" class="result encourage">
+    <div class="big" aria-hidden="true">💪</div>
+    <h2 data-t="pinFail"></h2>
+    <div class="res-actions">
+      <button id="pin-fail-ok" class="primary" type="button" data-t="ok"></button>
+    </div>
+  </dialog>
+
   <script src="js/i18n.js"></script>
   <script src="vendor/blockly/blockly_compressed.js"></script>
   <script src="vendor/blockly/blocks_compressed.js"></script>

@@ -15,6 +15,27 @@
   let progress = store.get('progress', {}); // id -> stars
   let teacher = store.get('teacher', false);
 
+  // ---------- teacher PIN ----------
+  // SHA-256 of the teacher PIN, so the PIN itself is not written in the code.
+  const PIN_HASH = '4bb70cf78e35ef0f08b72148cf4a0d7b499d630bdaee4bbdf16d844a4c9beab8';
+
+  async function checkPin(pin) {
+    if (!pin || !(window.crypto && crypto.subtle)) return false;
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin));
+    const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    return hex === PIN_HASH;
+  }
+
+  function setTeacher(on) {
+    teacher = on;
+    store.set('teacher', on);
+    renderMenu();
+  }
+
+  function openDialog(d) {
+    if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+  }
+
   // ---------- static text ----------
   function applyText() {
     document.documentElement.lang = I18N.lang;
@@ -335,7 +356,26 @@
   function init() {
     applyText();
     $('#lang').addEventListener('click', () => I18N.setLang(I18N.lang === 'en' ? 'ms' : 'en'));
-    $('#teacher').addEventListener('change', (e) => { teacher = e.target.checked; store.set('teacher', teacher); renderMenu(); });
+    $('#teacher').addEventListener('change', (e) => {
+      if (e.target.checked) {
+        // Turning teacher mode on needs the PIN; turning it off does not.
+        e.target.checked = false;
+        $('#pin-input').value = '';
+        openDialog($('#pin-dlg'));
+        $('#pin-input').focus();
+        return;
+      }
+      setTeacher(false);
+    });
+    $('#pin-cancel').addEventListener('click', () => $('#pin-dlg').close());
+    $('#pin-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ok = await checkPin($('#pin-input').value.trim());
+      $('#pin-dlg').close();
+      if (ok) setTeacher(true);
+      else { openDialog($('#pin-fail')); $('#pin-fail-ok').focus(); }
+    });
+    $('#pin-fail-ok').addEventListener('click', () => $('#pin-fail').close());
     $('#reset-progress').addEventListener('click', () => {
       if (confirm(t('confirmReset'))) { store.clearAll(); progress = {}; teacher = false; renderMenu(); }
     });
